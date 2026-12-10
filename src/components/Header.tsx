@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { logout } from "@/app/login/actions";
@@ -8,8 +9,9 @@ export function Header({ session }: { session: SessionPayload }) {
   return (
     <header className="border-b bg-background">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          CPortal
+        <Link href="/" className="flex items-center gap-3">
+          <Image src="/logo.jpg" alt="Captain" width={750} height={230} className="h-8 w-auto" priority />
+          <span className="text-lg font-semibold tracking-tight">CPortal</span>
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2">
           {session.role === "admin" && (

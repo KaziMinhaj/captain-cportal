@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ export default function LoginPage() {
     <main className="flex flex-1 items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
+          <Image src="/logo.jpg" alt="Captain" width={750} height={230} className="mb-2 h-12 w-auto self-start" priority />
           <CardTitle className="text-2xl">CPortal</CardTitle>
           <CardDescription>Captain Publishers</CardDescription>
         </CardHeader>
