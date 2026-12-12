@@ -10,7 +10,11 @@ function hostnameOf(url: string): string {
   }
 }
 
-export function ProjectCard({ project }: { project: Pick<Project, "name" | "url"> }) {
+export function ProjectCard({
+  project,
+}: {
+  project: Pick<Project, "name" | "url"> & { id?: number; hasIcon?: boolean };
+}) {
   return (
     <a
       href={project.url}
@@ -20,9 +24,18 @@ export function ProjectCard({ project }: { project: Pick<Project, "name" | "url"
     >
       <Card className="transition-all group-hover:-translate-y-0.5 group-hover:shadow-md">
         <CardContent className="flex items-center gap-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary text-lg font-semibold text-primary-foreground">
-            {project.name.charAt(0).toUpperCase()}
-          </div>
+          {project.hasIcon && project.id ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={`/projects/${project.id}/icon`}
+              alt=""
+              className="size-12 shrink-0 rounded-lg bg-muted object-cover"
+            />
+          ) : (
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary text-lg font-semibold text-primary-foreground">
+              {project.name.charAt(0).toUpperCase()}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{project.name}</div>
             <div className="truncate text-sm text-muted-foreground">

@@ -1,4 +1,4 @@
-import { asc } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,7 +32,16 @@ function hostnameOf(url: string): string {
 
 export default async function AdminProjectsPage() {
   const session = await requireAdmin();
-  const list = await db.select().from(projects).orderBy(asc(projects.name));
+  const list = await db
+    .select({
+      id: projects.id,
+      name: projects.name,
+      url: projects.url,
+      visible: projects.visible,
+      hasIcon: sql<boolean>`${projects.iconData} is not null`,
+    })
+    .from(projects)
+    .orderBy(asc(projects.name));
 
   return (
     <>
@@ -69,7 +78,19 @@ export default async function AdminProjectsPage() {
                 )}
                 {list.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.name}</TableCell>
+                    <TableCell className="font-medium">
+                      <span className="flex items-center gap-2">
+                        {p.hasIcon && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={`/projects/${p.id}/icon`}
+                            alt=""
+                            className="size-6 rounded object-cover"
+                          />
+                        )}
+                        {p.name}
+                      </span>
+                    </TableCell>
                     <TableCell>
                       <a
                         href={p.url}
@@ -90,7 +111,12 @@ export default async function AdminProjectsPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-2">
-                        <EditProjectDialog id={p.id} initialName={p.name} initialUrl={p.url} />
+                        <EditProjectDialog
+                          id={p.id}
+                          initialName={p.name}
+                          initialUrl={p.url}
+                          hasIcon={p.hasIcon}
+                        />
                         <DeleteProjectButton id={p.id} name={p.name} />
                       </div>
                     </TableCell>

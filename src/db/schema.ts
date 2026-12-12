@@ -15,6 +15,8 @@ export const projects = pgTable("projects", {
   name: text("name").notNull(),
   url: text("url").notNull(),
   visible: boolean("visible").notNull().default(true),
+  iconData: text("icon_data"), // base64 image bytes, max 256 KB (see lib/icon.ts)
+  iconType: text("icon_type"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

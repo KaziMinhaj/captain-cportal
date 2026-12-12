@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { projects } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import { parseIcon } from "@/lib/icon";
 import { firstError, projectSchema, type ActionState } from "@/lib/validation";
 
 function refresh() {
@@ -27,7 +28,12 @@ export async function createProject(
     url: formData.get("url"),
   });
   if (!parsed.success) return { error: firstError(parsed) };
-  await db.insert(projects).values(parsed.data);
+  const icon = await parseIcon(formData.get("icon"));
+  if (icon && "error" in icon) return { error: icon.error };
+  await db.insert(projects).values({
+    ...parsed.data,
+    ...(icon ? { iconData: icon.data, iconType: icon.type } : {}),
+  });
   refresh();
   return { ok: true };
 }
@@ -44,7 +50,17 @@ export async function updateProject(
     url: formData.get("url"),
   });
   if (!parsed.success) return { error: firstError(parsed) };
-  await db.update(projects).set(parsed.data).where(eq(projects.id, id));
+  const icon = await parseIcon(formData.get("icon"));
+  if (icon && "error" in icon) return { error: icon.error };
+  const iconChange = icon
+    ? { iconData: icon.data, iconType: icon.type }
+    : formData.get("removeIcon") === "on"
+      ? { iconData: null, iconType: null }
+      : {};
+  await db
+    .update(projects)
+    .set({ ...parsed.data, ...iconChange })
+    .where(eq(projects.id, id));
   refresh();
   return { ok: true };
 }

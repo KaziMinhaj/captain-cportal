@@ -22,6 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -71,6 +72,15 @@ function ProjectFields({
           required
         />
       </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${idPrefix}-icon`}>Icon (optional)</Label>
+        <Input
+          id={`${idPrefix}-icon`}
+          name="icon"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+        />
+      </div>
     </>
   );
 }
@@ -92,13 +102,13 @@ export function AddProjectForm() {
   );
 
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <form action={action} className="grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
       <ProjectFields idPrefix="add" name={name} url={url} setName={setName} setUrl={setUrl} />
       <Button type="submit" disabled={pending}>
         {pending ? "Adding…" : "Add project"}
       </Button>
       {state?.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-4">
           {state.error}
         </p>
       )}
@@ -110,10 +120,12 @@ export function EditProjectDialog({
   id,
   initialName,
   initialUrl,
+  hasIcon,
 }: {
   id: number;
   initialName: string;
   initialUrl: string;
+  hasIcon: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(initialName);
@@ -155,6 +167,12 @@ export function EditProjectDialog({
             setName={setName}
             setUrl={setUrl}
           />
+          {hasIcon && (
+            <div className="flex items-center gap-2">
+              <Checkbox id={`rm-${id}`} name="removeIcon" />
+              <Label htmlFor={`rm-${id}`}>Remove current icon</Label>
+            </div>
+          )}
           {state?.error && (
             <p role="alert" className="text-sm text-destructive">
               {state.error}

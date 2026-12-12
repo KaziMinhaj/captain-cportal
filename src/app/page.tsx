@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,12 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const session = await requireUser();
   const list = await db
-    .select({ id: projects.id, name: projects.name, url: projects.url })
+    .select({
+      id: projects.id,
+      name: projects.name,
+      url: projects.url,
+      hasIcon: sql<boolean>`${projects.iconData} is not null`,
+    })
     .from(projects)
     .where(eq(projects.visible, true))
     .orderBy(asc(projects.name));
