@@ -25,13 +25,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { ActionState } from "@/lib/validation";
 import { createUser, deleteUser, resetPassword, updateUserRoles } from "./actions";
 
@@ -135,19 +128,16 @@ export function EditUserRolesDialog({
   );
 }
 
-export function AddUserForm({ roles }: { roles: RoleOption[] }) {
+export function AddUserDialog({ roles }: { roles: RoleOption[] }) {
+  const [open, setOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("user");
   const [roleIds, setRoleIds] = useState<number[]>([]);
   const [state, action, pending] = useActionState<ActionState, FormData>(
     async (prev, fd) => {
       const result = await (createUser as Action)(prev, fd);
       if (result?.ok) {
-        setUsername("");
-        setPassword("");
-        setRole("user");
-        setRoleIds([]);
+        setOpen(false);
         toast.success("User created");
       }
       return result;
@@ -156,57 +146,60 @@ export function AddUserForm({ roles }: { roles: RoleOption[] }) {
   );
 
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-[1fr_1fr_10rem] sm:items-start">
-      <div className="space-y-2">
-        <Label htmlFor="new-username">Username</Label>
-        <Input
-          id="new-username"
-          name="username"
-          autoComplete="off"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="new-password">Password</Label>
-        <Input
-          id="new-password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="new-role">Access</Label>
-        <input type="hidden" name="role" value={role} />
-        <Select value={role} onValueChange={(v) => v && setRole(v)}>
-          <SelectTrigger id="new-role" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="user">user</SelectItem>
-            <SelectItem value="admin">admin</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="sm:col-span-3">
-        <RolePicker idPrefix="new" roles={roles} selected={roleIds} setSelected={setRoleIds} />
-      </div>
-      <div className="flex items-center gap-4 sm:col-span-3">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Adding…" : "Add user"}
-        </Button>
-        {state?.error && (
-          <p role="alert" className="text-sm text-destructive">
-            {state.error}
-          </p>
-        )}
-      </div>
-    </form>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) {
+          setUsername("");
+          setPassword("");
+          setRoleIds([]);
+        }
+      }}
+    >
+      <DialogTrigger render={<Button />}>Add user</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add user</DialogTitle>
+        </DialogHeader>
+        <form action={action} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="new-username">Username</Label>
+            <Input
+              id="new-username"
+              name="username"
+              autoComplete="off"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="new-password">Password</Label>
+            <Input
+              id="new-password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <RolePicker idPrefix="new" roles={roles} selected={roleIds} setSelected={setRoleIds} />
+          {state?.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {state.error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Adding…" : "Add user"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

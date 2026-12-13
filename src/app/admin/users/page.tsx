@@ -1,7 +1,7 @@
 import { asc } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import { db } from "@/db";
 import { roles, userRoles, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import {
-  AddUserForm,
+  AddUserDialog,
   DeleteUserButton,
   EditUserRolesDialog,
   ResetPasswordDialog,
@@ -43,15 +43,10 @@ export default async function AdminUsersPage() {
     <>
       <Header session={session} />
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
-        <Card>
-          <CardHeader>
-            <CardTitle>Add user</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <AddUserForm roles={roleList} />
-          </CardContent>
-        </Card>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+          <AddUserDialog roles={roleList} />
+        </div>
         <Card>
           <CardContent>
             <Table>

@@ -39,7 +39,7 @@ export async function createUser(
   const parsed = userSchema.safeParse({
     username: formData.get("username"),
     password: formData.get("password"),
-    role: formData.get("role"),
+    role: "user", // access level is not chosen here; permissions come from roles
   });
   if (!parsed.success) return { error: firstError(parsed) };
   const roleIds = await readRoleIds(formData);
