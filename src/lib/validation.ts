@@ -48,3 +48,26 @@ export function firstError(result: z.ZodSafeParseResult<any>): string {
 }
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
+
+export const roleSchema = z.object({
+  name: z.string().trim().min(1, "Role name is required").max(50, "Role name is too long"),
+});
+
+export const roleIdsSchema = z
+  .array(z.number().int().positive())
+  .min(1, "Select at least one role");
+
+/** Unique positive integers from repeated form fields; anything else is dropped. */
+export function parseIdList(values: FormDataEntryValue[]): number[] {
+  const out = new Set<number>();
+  for (const v of values) {
+    if (typeof v !== "string" || v.trim() === "") continue;
+    const n = Number(v);
+    if (Number.isInteger(n) && n > 0) out.add(n);
+  }
+  return [...out];
+}
+
+export function canDeleteRole(assignedUserCount: number): boolean {
+  return assignedUserCount === 0;
+}

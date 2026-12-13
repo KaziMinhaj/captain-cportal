@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { eq } from "drizzle-orm";
-import { users } from "../src/db/schema";
+import { roles, userRoles, users } from "../src/db/schema";
 
 dotenv.config();
 dotenv.config({ path: ".env.local" });
@@ -25,9 +25,16 @@ async function main() {
     console.log("Admin already exists");
     return;
   }
-  await db
+  const [admin] = await db
     .insert(users)
-    .values({ username, passwordHash: await bcrypt.hash(password, 10), role: "admin" });
+    .values({ username, passwordHash: await bcrypt.hash(password, 10), role: "admin" })
+    .returning({ id: users.id });
+  // every user needs at least one role: reuse any existing role, else create "Default"
+  let [role] = await db.select().from(roles).limit(1);
+  if (!role) {
+    [role] = await db.insert(roles).values({ name: "Default", createdById: admin.id }).returning();
+  }
+  await db.insert(userRoles).values({ userId: admin.id, roleId: role.id });
   console.log(`Created admin ${username}`);
 }
 

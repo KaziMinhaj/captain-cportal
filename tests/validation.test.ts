@@ -62,3 +62,42 @@ describe("isUniqueViolation", () => {
     expect(isUniqueViolation(new Error("x"))).toBe(false);
   });
 });
+
+import { canDeleteRole, parseIdList, roleIdsSchema, roleSchema } from "@/lib/validation";
+
+describe("roleSchema", () => {
+  it("trims and accepts a normal name", () => {
+    expect(roleSchema.parse({ name: "  Sales  " }).name).toBe("Sales");
+  });
+  it("rejects empty and overlong names", () => {
+    expect(roleSchema.safeParse({ name: "  " }).success).toBe(false);
+    expect(roleSchema.safeParse({ name: "x".repeat(51) }).success).toBe(false);
+  });
+});
+
+describe("parseIdList", () => {
+  it("keeps unique positive integers and drops junk", () => {
+    expect(parseIdList(["1", "2", "2", "x", "-3", "0", "4.5", ""])).toEqual([1, 2]);
+  });
+  it("ignores File entries", () => {
+    expect(parseIdList([new File(["1"], "a.txt")])).toEqual([]);
+  });
+});
+
+describe("roleIdsSchema", () => {
+  it("requires at least one role", () => {
+    const r = roleIdsSchema.safeParse([]);
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0].message).toBe("Select at least one role");
+  });
+  it("accepts ids", () => {
+    expect(roleIdsSchema.safeParse([1, 2]).success).toBe(true);
+  });
+});
+
+describe("canDeleteRole", () => {
+  it("only allows deleting roles with no users", () => {
+    expect(canDeleteRole(0)).toBe(true);
+    expect(canDeleteRole(1)).toBe(false);
+  });
+});

@@ -11,14 +11,24 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { roles, userRoles, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
-import { AddUserForm, DeleteUserButton, ResetPasswordDialog } from "./user-forms";
+import {
+  AddUserForm,
+  DeleteUserButton,
+  EditUserRolesDialog,
+  ResetPasswordDialog,
+} from "./user-forms";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminUsersPage() {
   const session = await requireAdmin();
+  const [roleList, assignments] = await Promise.all([
+    db.select({ id: roles.id, name: roles.name }).from(roles).orderBy(asc(roles.name)),
+    db.select().from(userRoles),
+  ]);
+  const roleName = new Map(roleList.map((r) => [r.id, r.name]));
   const list = await db
     .select({
       id: users.id,
@@ -39,7 +49,7 @@ export default async function AdminUsersPage() {
             <CardTitle>Add user</CardTitle>
           </CardHeader>
           <CardContent>
-            <AddUserForm />
+            <AddUserForm roles={roleList} />
           </CardContent>
         </Card>
         <Card>
@@ -48,7 +58,8 @@ export default async function AdminUsersPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Username</TableHead>
-                  <TableHead>Role</TableHead>
+                  <TableHead>Access</TableHead>
+                  <TableHead>Roles</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -62,11 +73,28 @@ export default async function AdminUsersPage() {
                         {u.role}
                       </Badge>
                     </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {assignments
+                          .filter((a) => a.userId === u.id)
+                          .map((a) => (
+                            <Badge key={a.roleId} variant="outline">
+                              {roleName.get(a.roleId)}
+                            </Badge>
+                          ))}
+                      </div>
+                    </TableCell>
                     <TableCell className="text-muted-foreground">
                       {u.createdAt ? u.createdAt.toISOString().slice(0, 10) : "—"}
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-2">
+                        <EditUserRolesDialog
+                          id={u.id}
+                          username={u.username}
+                          roles={roleList}
+                          initialRoleIds={assignments.filter((a) => a.userId === u.id).map((a) => a.roleId)}
+                        />
                         <ResetPasswordDialog id={u.id} username={u.username} />
                         {u.id !== session.userId && (
                           <DeleteUserButton id={u.id} username={u.username} />

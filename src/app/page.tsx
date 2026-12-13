@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
 import { db } from "@/db";
 import { projects } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { visibleToUser } from "@/lib/visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function HomePage() {
       hasIcon: sql<boolean>`${projects.iconData} is not null`,
     })
     .from(projects)
-    .where(eq(projects.visible, true))
+    .where(visibleToUser(session.userId))
     .orderBy(asc(projects.name));
 
   return (

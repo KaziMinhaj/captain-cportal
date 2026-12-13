@@ -19,6 +19,9 @@ export function Header({ session }: { session: SessionPayload }) {
               <Button variant="ghost" nativeButton={false} render={<Link href="/admin/projects" />}>
                 Projects
               </Button>
+              <Button variant="ghost" nativeButton={false} render={<Link href="/admin/roles" />}>
+                Roles
+              </Button>
               <Button variant="ghost" nativeButton={false} render={<Link href="/admin/users" />}>
                 Users
               </Button>
